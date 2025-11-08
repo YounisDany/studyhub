@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyHub - منصة حجز الجلسات والمجموعات الدراسية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* الألوان - الوضع النهاري */
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --gray-color: #64748b;
+            --bg-color: #ffffff;
+            --card-bg: #f8fafc;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            /* التنسيقات العامة */
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --header-height: 70px;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --border-color: #334155;
+            --light-color: #1e293b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input, select, textarea {
+            font-family: inherit;
+            outline: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* الترويسة */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--bg-color);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: none;
+            color: var(--text-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--card-bg);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .page {
+            display: none;
+            padding: 40px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* الصفحة الرئيسية */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        /* البطاقات العامة */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* نماذج الإدخال */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        /* مساعد الذكاء الاصطناعي */
+        .ai-assistant {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .ai-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .ai-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-panel {
+            position: absolute;
+            bottom: 70px;
+            left: 0;
+            width: 300px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 20px;
+            display: none;
+        }
+
+        .ai-panel.active {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ai-suggestion {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            border-right: 4px solid var(--primary-color);
+        }
+
+        .ai-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-btn {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .ai-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* الإشعارات */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 350px;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.success {
+            border-right: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-right: 4px solid var(--error-color);
+        }
+
+        .toast.warning {
+            border-right: 4px solid var(--warning-color);
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        /* التجاوب مع الشاشات المختلفة */
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero {
+                padding: 60px 0;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-panel {
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+            }
+            
+            .ai-panel {
+                width: 250px;
+            }
+            
+            .toast {
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الترويسة -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo" data-page="home">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                </svg>
+                StudyHub
+            </a>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-link active" data-page="home">الرئيسية</a>
+                <a href="#" class="nav-link" data-page="universities">الجامعات</a>
+                <a href="#" class="nav-link" data-page="colleges">الكليات</a>
+                <a href="#" class="nav-link" data-page="specializations">التخصصات</a>
+                <a href="#" class="nav-link" data-page="study-groups">المجموعات الدراسية</a>
+                <a href="#" class="nav-link" data-page="sessions">حجز الجلسات</a>
+                <a href="#" class="nav-link" data-page="dashboard">لوحة التحكم</a>
+                <a href="#" class="nav-link" data-page="contact">اتصل بنا</a>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <div class="user-avatar" data-page="dashboard">م</div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main>
+        <!-- الصفحة الرئيسية -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <div class="container">
+                    <h1>منصة StudyHub للجلسات والمجموعات الدراسية</h1>
+                    <p>انضم إلى مجتمع تعليمي تفاعلي، احجز جلسات دراسية، وأنشئ مجموعات دراسية مع زملائك في نفس التخصص</p>
+                    <a href="#" class="btn btn-primary" data-page="study-groups">ابدأ الآن</a>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <h3>مجموعات دراسية</h3>
+                        <p>انضم أو أنشئ مجموعات دراسية مع زملائك في نفس التخصص والمستوى التعليمي</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <h3>حجز الجلسات</h3>
+                        <p>احجز جلسات دراسية فردية أو جماعية في الأوقات التي تناسبك</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                            </svg>
+                        </div>
+                        <h3>تتبع التقدم</h3>
+                        <p>تابع تقدمك الدراسي وسجل حضورك في الجلسات والمجموعات</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>أحدث المجموعات الدراسية</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="featured-groups">
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الجامعات -->
+        <section id="universities" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>اختر جامعة</h2>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="universitySearch" placeholder="ابحث عن جامعة...">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="universities-list" class="grid-list">
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الكليات -->
+        <section id="colleges" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="colleges-title">الكليات في <span id="selected-university"></span></h2>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="collegeSearch" placeholder="ابحث عن كلية...">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="colleges-list" class="grid-list">
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة التخصصات -->
+        <section id="specializations" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="specializations-title">التخصصات في <span id="selected-college"></span></h2>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="specializationSearch" placeholder="ابحث عن تخصص...">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="specializations-list" class="grid-list">
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المجموعات الدراسية -->
+        <section id="study-groups" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>المجموعات الدراسية</h2>
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="groupSearch" placeholder="ابحث عن مجموعة دراسية...">
+                        </div>
+                        <button class="btn btn-primary" id="createGroupBtn">إنشاء مجموعة جديدة</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="study-groups-list" class="grid-list">
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة حجز الجلسات -->
+        <section id="sessions" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>حجز جلسة دراسية</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="booking-form">
+                            <div class="form-group">
+                                <label class="form-label" for="session-title">عنوان الجلسة</label>
+                                <input type="text" class="form-control" id="session-title" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="session-date">تاريخ الجلسة</label>
+                                <input type="date" class="form-control" id="session-date" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="session-time">وقت الجلسة</label>
+                                <input type="time" class="form-control" id="session-time" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="session-duration">مدة الجلسة (ساعات)</label>
+                                <select class="form-control" id="session-duration" required>
+                                    <option value="1">1 ساعة</option>
+                                    <option value="1.5">1.5 ساعة</option>
+                                    <option value="2">2 ساعة</option>
+                                    <option value="2.5">2.5 ساعة</option>
+                                    <option value="3">3 ساعة</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="session-seats">عدد المقاعد المتاحة</label>
+                                <input type="number" class="form-control" id="session-seats" min="1" max="10" value="5" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="session-description">وصف الجلسة</label>
+                                <textarea class="form-control" id="session-description" rows="4" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">احجز الجلسة</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة لوحة التحكم -->
+        <section id="dashboard" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>لوحة التحكم</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="user-info">
+                            <div class="user-avatar large">م</div>
+                            <div>
+                                <h3>محمد أحمد</h3>
+                                <p>طالب في جامعة أم القرى - كلية الحاسبات وتقنية المعلومات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-tabs">
+                            <div class="tab-buttons">
+                                <button class="tab-btn active" data-tab="my-bookings">جلساتي</button>
+                                <button class="tab-btn" data-tab="my-groups">مجموعاتي</button>
+                                <button class="tab-btn" data-tab="my-profile">الملف الشخصي</button>
+                            </div>
+                            
+                            <div class="tab-content">
+                                <div id="my-bookings" class="tab-pane active">
+                                    <h3>جلساتي المحجوزة</h3>
+                                    <div id="user-bookings-list">
+                                        <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                                    </div>
+                                </div>
+                                
+                                <div id="my-groups" class="tab-pane">
+                                    <h3>مجموعاتي الدراسية</h3>
+                                    <div id="user-groups-list">
+                                        <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                                    </div>
+                                </div>
+                                
+                                <div id="my-profile" class="tab-pane">
+                                    <h3>الملف الشخصي</h3>
+                                    <form id="profile-form">
+                                        <div class="form-group">
+                                            <label class="form-label" for="profile-name">الاسم</label>
+                                            <input type="text" class="form-control" id="profile-name" value="محمد أحمد">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label" for="profile-email">البريد الإلكتروني</label>
+                                            <input type="email" class="form-control" id="profile-email" value="mohamed@example.com">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label" for="profile-phone">رقم الهاتف</label>
+                                            <input type="tel" class="form-control" id="profile-phone" value="+966500000000">
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label" for="profile-university">الجامعة</label>
+                                            <select class="form-control" id="profile-university">
+                                                <option value="1">جامعة أم القرى</option>
+                                                <option value="2">جامعة الملك سعود</option>
+                                                <option value="3">جامعة الملك فهد</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة اتصل بنا -->
+        <section id="contact" class="page">
+            <div class="container">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>اتصل بنا</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3>العنوان</h3>
+                                    <p>مكة المكرمة، المملكة العربية السعودية</p>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3>الهاتف</h3>
+                                    <p>+966 12 345 6789</p>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-item">
+                                <div class="contact-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                        <polyline points="22,6 12,13 2,6"></polyline>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3>البريد الإلكتروني</h3>
+                                    <p>info@studyhub.com</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form id="contact-form">
+                            <div class="form-group">
+                                <label class="form-label" for="contact-name">الاسم</label>
+                                <input type="text" class="form-control" id="contact-name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="contact-email">البريد الإلكتروني</label>
+                                <input type="email" class="form-control" id="contact-email" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="contact-subject">الموضوع</label>
+                                <input type="text" class="form-control" id="contact-subject" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="contact-message">الرسالة</label>
+                                <textarea class="form-control" id="contact-message" rows="5" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- مساعد الذكاء الاصطناعي -->
+    <div class="ai-assistant">
+        <div class="ai-toggle" id="aiToggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a10 10 0 0 0-9.5 13"></path>
+                <path d="M12 2a10 10 0 0 1 9.5 13"></path>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <div class="ai-panel" id="aiPanel">
+            <div class="ai-suggestion">
+                <p>أنصحك بالانضمام لمجموعة مراجعة شبكات يوم الخميس، فهي تناسب تخصصك ومستواك.</p>
+            </div>
+            <div class="ai-actions">
+                <a href="#" class="ai-btn" data-page="study-groups">اقتراح مجموعة لي</a>
+                <a href="#" class="ai-btn" data-page="sessions">جدولة جلسة دراسية</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- نموذج إنشاء مجموعة -->
+    <div id="createGroupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إنشاء مجموعة دراسية جديدة</h2>
+                <button class="close-modal" id="closeGroupModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-group-form">
+                    <div class="form-group">
+                        <label class="form-label" for="group-name">اسم المجموعة</label>
+                        <input type="text" class="form-control" id="group-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="group-specialization">التخصص</label>
+                        <select class="form-control" id="group-specialization" required>
+                            <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="group-level">المستوى</label>
+                        <select class="form-control" id="group-level" required>
+                            <option value="مبتدئ">مبتدئ</option>
+                            <option value="متوسط">متوسط</option>
+                            <option value="متقدم">متقدم</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="group-max-members">الحد الأقصى للأعضاء</label>
+                        <input type="number" class="form-control" id="group-max-members" min="2" max="20" value="10" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="group-schedule">مواعيد الاجتماعات</label>
+                        <input type="text" class="form-control" id="group-schedule" placeholder="مثال: كل ثلاثاء وخميس 4-6 مساءً" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="group-description">وصف المجموعة</label>
+                        <textarea class="form-control" id="group-description" rows="4" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">إنشاء المجموعة</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج تأكيد الحجز -->
+    <div id="bookingConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تأكيد الحجز</h2>
+                <button class="close-modal" id="closeBookingModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من حجز هذه الجلسة؟</p>
+                <div id="booking-details">
+                    <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" id="cancelBooking">إلغاء</button>
+                    <button class="btn btn-primary" id="confirmBooking">تأكيد الحجز</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- القائمة الجانبية للجوال -->
+    <div id="mobileMenu" class="mobile-menu">
+        <div class="mobile-menu-header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                </svg>
+                StudyHub
+            </div>
+            <button class="close-mobile-menu" id="closeMobileMenu">&times;</button>
+        </div>
+        <nav class="mobile-nav-links">
+            <a href="#" class="mobile-nav-link active" data-page="home">الرئيسية</a>
+            <a href="#" class="mobile-nav-link" data-page="universities">الجامعات</a>
+            <a href="#" class="mobile-nav-link" data-page="colleges">الكليات</a>
+            <a href="#" class="mobile-nav-link" data-page="specializations">التخصصات</a>
+            <a href="#" class="mobile-nav-link" data-page="study-groups">المجموعات الدراسية</a>
+            <a href="#" class="mobile-nav-link" data-page="sessions">حجز الجلسات</a>
+            <a href="#" class="mobile-nav-link" data-page="dashboard">لوحة التحكم</a>
+            <a href="#" class="mobile-nav-link" data-page="contact">اتصل بنا</a>
+        </nav>
+    </div>
+
+    <script>
+        // البيانات الأولية
+        const sampleData = {
+            universities: [
+                {
+                    id: 1,
+                    name: "جامعة أم القرى",
+                    colleges: [
+                        {
+                            id: 11,
+                            name: "كلية الحاسبات وتقنية المعلومات",
+                            specializations: [
+                                { id: 111, name: "علوم الحاسب" },
+                                { id: 112, name: "هندسة البرمجيات" },
+                                { id: 113, name: "شبكات الحاسب" }
+                            ]
+                        },
+                        {
+                            id: 12,
+                            name: "كلية الهندسة",
+                            specializations: [
+                                { id: 121, name: "هندسة الحاسب" },
+                                { id: 122, name: "هندسة الكهرباء" },
+                                { id: 123, name: "هندسة الميكانيكا" }
+                            ]
+                        },
+                        {
+                            id: 13,
+                            name: "كلية إدارة الأعمال",
+                            specializations: [
+                                { id: 131, name: "إدارة الأعمال" },
+                                { id: 132, name: "المحاسبة" },
+                                { id: 133, name: "التسويق" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "جامعة الملك سعود",
+                    colleges: [
+                        {
+                            id: 21,
+                            name: "كلية علوم الحاسب والمعلومات",
+                            specializations: [
+                                { id: 211, name: "الذكاء الاصطناعي" },
+                                { id: 212, name: "أمن المعلومات" },
+                                { id: 213, name: "قواعد البيانات" }
+                            ]
+                        },
+                        {
+                            id: 22,
+                            name: "كلية الطب",
+                            specializations: [
+                                { id: 221, name: "الطب البشري" },
+                                { id: 222, name: "الجراحة" },
+                                { id: 223, name: "طب الأطفال" }
+                            ]
+                        },
+                        {
+                            id: 23,
+                            name: "كلية الصيدلة",
+                            specializations: [
+                                { id: 231, name: "دكتور صيدلي" },
+                                { id: 232, name: "صيدلة إكلينيكية" },
+                                { id: 233, name: "كيمياء صيدلانية" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "جامعة الملك فهد للبترول والمعادن",
+                    colleges: [
+                        {
+                            id: 31,
+                            name: "كلية علوم الحاسب",
+                            specializations: [
+                                { id: 311, name: "هندسة البرمجيات" },
+                                { id: 312, name: "علم البيانات" },
+                                { id: 313, name: "الواقع الافتراضي" }
+                            ]
+                        },
+                        {
+                            id: 32,
+                            name: "كلية الهندسة",
+                            specializations: [
+                                { id: 321, name: "هندسة البترول" },
+                                { id: 322, name: "هندسة الكيميائية" },
+                                { id: 323, name: "هندسة المدنية" }
+                            ]
+                        },
+                        {
+                            id: 33,
+                            name: "كلية إدارة الأعمال",
+                            specializations: [
+                                { id: 331, name: "إدارة الأعمال" },
+                                { id: 332, name: "المالية" },
+                                { id: 333, name: "نظم المعلومات الإدارية" }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            studyGroups: [
+                {
+                    id: 1,
+                    name: "مجموعة مراجعة شبكات الحاسب",
+                    specialization: "شبكات الحاسب",
+                    level: "متوسط",
+                    members: 5,
+                    maxMembers: 10,
+                    schedule: "كل ثلاثاء وخميس 4-6 مساءً",
+                    description: "مجموعة لمراجعة مفاهيم شبكات الحاسب والتحضير للامتحانات النهائية"
+                },
+                {
+                    id: 2,
+                    name: "مجموعة برمجة بايثون للمبتدئين",
+                    specialization: "علوم الحاسب",
+                    level: "مبتدئ",
+                    members: 8,
+                    maxMembers: 12,
+                    schedule: "السبت والأحد 5-7 مساءً",
+                    description: "تعلم أساسيات البرمجة بلغة بايثون من الصفر"
+                },
+                {
+                    id: 3,
+                    name: "مجموعة متقدمة في الذكاء الاصطناعي",
+                    specialization: "الذكاء الاصطناعي",
+                    level: "متقدم",
+                    members: 4,
+                    maxMembers: 8,
+                    schedule: "الإثنين والأربعاء 6-8 مساءً",
+                    description: "مناقشة الأبحاث الحديثة في مجال الذكاء الاصطناعي وتعلم الآلة"
+                },
+                {
+                    id: 4,
+                    name: "مجموعة مراجعة هندسة البرمجيات",
+                    specialization: "هندسة البرمجيات",
+                    level: "متوسط",
+                    members: 6,
+                    maxMembers: 10,
+                    schedule: "الثلاثاء 3-5 مساءً",
+                    description: "مراجعة منهج هندسة البرمجيات والتحضير للمشاريع العملية"
+                }
+            ]
+        };
+
+        // حالة التطبيق
+        let appState = {
+            currentPage: 'home',
+            selectedUniversity: null,
+            selectedCollege: null,
+            userBookings: [],
+            userGroups: [],
+            theme: localStorage.getItem('theme') || 'light'
+        };
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            loadUserData();
+            renderUniversities();
+            renderStudyGroups();
+            setupEventListeners();
+            applyTheme(appState.theme);
+        });
+
+        // تهيئة التطبيق
+        function initApp() {
+            // إضافة أنماط إضافية للعناصر الديناميكية
+            const additionalStyles = `
+                .grid-list {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                    gap: 20px;
+                }
+                
+                .list-item {
+                    background-color: var(--card-bg);
+                    border-radius: var(--border-radius);
+                    padding: 20px;
+                    box-shadow: var(--shadow);
+                    transition: var(--transition);
+                    cursor: pointer;
+                }
+                
+                .list-item:hover {
+                    transform: translateY(-5px);
+                    box-shadow: var(--shadow-lg);
+                }
+                
+                .list-item h3 {
+                    margin-bottom: 10px;
+                    color: var(--primary-color);
+                }
+                
+                .modal {
+                    display: none;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-color: rgba(0, 0, 0, 0.5);
+                    z-index: 2000;
+                    align-items: center;
+                    justify-content: center;
+                }
+                
+                .modal.active {
+                    display: flex;
+                }
+                
+                .modal-content {
+                    background-color: var(--bg-color);
+                    border-radius: var(--border-radius);
+                    width: 90%;
+                    max-width: 500px;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    box-shadow: var(--shadow-lg);
+                }
+                
+                .modal-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 20px;
+                    border-bottom: 1px solid var(--border-color);
+                }
+                
+                .modal-header h2 {
+                    margin: 0;
+                }
+                
+                .close-modal {
+                    background: none;
+                    border: none;
+                    font-size: 1.5rem;
+                    color: var(--text-color);
+                    cursor: pointer;
+                }
+                
+                .modal-body {
+                    padding: 20px;
+                }
+                
+                .modal-actions {
+                    display: flex;
+                    justify-content: flex-end;
+                    gap: 10px;
+                    margin-top: 20px;
+                }
+                
+                .user-info {
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    margin-bottom: 30px;
+                }
+                
+                .user-avatar.large {
+                    width: 60px;
+                    height: 60px;
+                    font-size: 1.5rem;
+                }
+                
+                .dashboard-tabs {
+                    margin-top: 20px;
+                }
+                
+                .tab-buttons {
+                    display: flex;
+                    border-bottom: 1px solid var(--border-color);
+                    margin-bottom: 20px;
+                }
+                
+                .tab-btn {
+                    padding: 10px 20px;
+                    background: none;
+                    border: none;
+                    border-bottom: 2px solid transparent;
+                    color: var(--text-color);
+                    transition: var(--transition);
+                }
+                
+                .tab-btn.active {
+                    border-bottom-color: var(--primary-color);
+                    color: var(--primary-color);
+                }
+                
+                .tab-pane {
+                    display: none;
+                }
+                
+                .tab-pane.active {
+                    display: block;
+                }
+                
+                .booking-item, .group-item {
+                    background-color: var(--card-bg);
+                    border-radius: var(--border-radius);
+                    padding: 15px;
+                    margin-bottom: 15px;
+                    box-shadow: var(--shadow);
+                }
+                
+                .booking-header, .group-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }
+                
+                .booking-actions, .group-actions {
+                    display: flex;
+                    gap: 10px;
+                }
+                
+                .btn-danger {
+                    background-color: var(--error-color);
+                }
+                
+                .contact-info {
+                    margin-bottom: 30px;
+                }
+                
+                .contact-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    margin-bottom: 20px;
+                }
+                
+                .contact-icon {
+                    width: 50px;
+                    height: 50px;
+                    background-color: var(--primary-color);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                }
+                
+                .mobile-menu {
+                    position: fixed;
+                    top: 0;
+                    right: -300px;
+                    width: 300px;
+                    height: 100%;
+                    background-color: var(--bg-color);
+                    box-shadow: var(--shadow-lg);
+                    z-index: 1500;
+                    transition: var(--transition);
+                }
+                
+                .mobile-menu.active {
+                    right: 0;
+                }
+                
+                .mobile-menu-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 20px;
+                    border-bottom: 1px solid var(--border-color);
+                }
+                
+                .close-mobile-menu {
+                    background: none;
+                    border: none;
+                    font-size: 1.5rem;
+                    color: var(--text-color);
+                    cursor: pointer;
+                }
+                
+                .mobile-nav-links {
+                    padding: 20px;
+                }
+                
+                .mobile-nav-link {
+                    display: block;
+                    padding: 12px 0;
+                    border-bottom: 1px solid var(--border-color);
+                    transition: var(--transition);
+                }
+                
+                .mobile-nav-link.active {
+                    color: var(--primary-color);
+                }
+                
+                @media (max-width: 768px) {
+                    .grid-list {
+                        grid-template-columns: 1fr;
+                    }
+                    
+                    .modal-content {
+                        width: 95%;
+                    }
+                    
+                    .tab-buttons {
+                        flex-direction: column;
+                    }
+                    
+                    .booking-header, .group-header {
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 10px;
+                    }
+                    
+                    .booking-actions, .group-actions {
+                        width: 100%;
+                        justify-content: flex-end;
+                    }
+                }
+            `;
+            
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = additionalStyles;
+            document.head.appendChild(styleSheet);
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // التنقل بين الصفحات
+            document.querySelectorAll('.nav-link, .mobile-nav-link, [data-page]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    navigateToPage(pageId);
+                    
+                    // إغلاق القائمة الجانبية للجوال إذا كانت مفتوحة
+                    document.getElementById('mobileMenu').classList.remove('active');
+                });
+            });
+            
+            // تبديل الوضع الليلي/النهاري
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // فتح/إغلاق مساعد الذكاء الاصطناعي
+            document.getElementById('aiToggle').addEventListener('click', function() {
+                document.getElementById('aiPanel').classList.toggle('active');
+            });
+            
+            // البحث في الجامعات
+            document.getElementById('universitySearch').addEventListener('input', function() {
+                filterUniversities(this.value);
+            });
+            
+            // البحث في الكليات
+            document.getElementById('collegeSearch').addEventListener('input', function() {
+                filterColleges(this.value);
+            });
+            
+            // البحث في التخصصات
+            document.getElementById('specializationSearch').addEventListener('input', function() {
+                filterSpecializations(this.value);
+            });
+            
+            // البحث في المجموعات الدراسية
+            document.getElementById('groupSearch').addEventListener('input', function() {
+                filterStudyGroups(this.value);
+            });
+            
+            // فتح نموذج إنشاء مجموعة
+            document.getElementById('createGroupBtn').addEventListener('click', function() {
+                openCreateGroupModal();
+            });
+            
+            // إغلاق نموذج إنشاء مجموعة
+            document.getElementById('closeGroupModal').addEventListener('click', function() {
+                document.getElementById('createGroupModal').classList.remove('active');
+            });
+            
+            // تقديم نموذج إنشاء مجموعة
+            document.getElementById('create-group-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                createStudyGroup();
+            });
+            
+            // تقديم نموذج حجز الجلسة
+            document.getElementById('booking-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                openBookingConfirmation();
+            });
+            
+            // تأكيد الحجز
+            document.getElementById('confirmBooking').addEventListener('click', confirmBooking);
+            
+            // إلغاء الحجز
+            document.getElementById('cancelBooking').addEventListener('click', function() {
+                document.getElementById('bookingConfirmModal').classList.remove('active');
+            });
+            
+            // إغلاق نموذج تأكيد الحجز
+            document.getElementById('closeBookingModal').addEventListener('click', function() {
+                document.getElementById('bookingConfirmModal').classList.remove('active');
+            });
+            
+            // تبديل علامات التبويب في لوحة التحكم
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // تقديم نموذج الملف الشخصي
+            document.getElementById('profile-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateProfile();
+            });
+            
+            // تقديم نموذج الاتصال
+            document.getElementById('contact-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitContactForm();
+            });
+            
+            // فتح/إغلاق القائمة الجانبية للجوال
+            document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+                document.getElementById('mobileMenu').classList.add('active');
+            });
+            
+            document.getElementById('closeMobileMenu').addEventListener('click', function() {
+                document.getElementById('mobileMenu').classList.remove('active');
+            });
+            
+            // إغلاق القائمة الجانبية عند النقر خارجها
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('#mobileMenu') && !e.target.closest('#mobileMenuBtn')) {
+                    document.getElementById('mobileMenu').classList.remove('active');
+                }
+            });
+        }
+
+        // التنقل بين الصفحات
+        function navigateToPage(pageId) {
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // إزالة النشاط من جميع روابط التنقل
+            document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            document.getElementById(pageId).classList.add('active');
+            
+            // إضافة النشاط لرابط التنقل المناسب
+            document.querySelectorAll(`[data-page="${pageId}"]`).forEach(link => {
+                link.classList.add('active');
+            });
+            
+            // تحديث حالة التطبيق
+            appState.currentPage = pageId;
+            
+            // معالجة خاصة لكل صفحة
+            switch(pageId) {
+                case 'universities':
+                    renderUniversities();
+                    break;
+                case 'colleges':
+                    if (appState.selectedUniversity) {
+                        renderColleges(appState.selectedUniversity);
+                    } else {
+                        navigateToPage('universities');
+                    }
+                    break;
+                case 'specializations':
+                    if (appState.selectedCollege) {
+                        renderSpecializations(appState.selectedCollege);
+                    } else {
+                        navigateToPage('colleges');
+                    }
+                    break;
+                case 'study-groups':
+                    renderStudyGroups();
+                    break;
+                case 'dashboard':
+                    renderUserBookings();
+                    renderUserGroups();
+                    break;
+            }
+            
+            // إغلاق مساعد الذكاء الاصطناعي
+            document.getElementById('aiPanel').classList.remove('active');
+        }
+
+        // تبديل الوضع الليلي/النهاري
+        function toggleTheme() {
+            const newTheme = appState.theme === 'light' ? 'dark' : 'light';
+            applyTheme(newTheme);
+            appState.theme = newTheme;
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // تطبيق الوضع الليلي/النهاري
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            
+            // تحديث أيقونة التبديل
+            const themeIcon = document.querySelector('#themeToggle svg');
+            if (theme === 'dark') {
+                themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>';
+            } else {
+                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            }
+        }
+
+        // عرض الجامعات
+        function renderUniversities() {
+            const container = document.getElementById('universities-list');
+            container.innerHTML = '';
+            
+            sampleData.universities.forEach(university => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <h3>${university.name}</h3>
+                    <p>${university.colleges.length} كلية</p>
+                `;
+                item.addEventListener('click', function() {
+                    appState.selectedUniversity = university;
+                    navigateToPage('colleges');
+                });
+                container.appendChild(item);
+            });
+        }
+
+        // تصفية الجامعات
+        function filterUniversities(query) {
+            const items = document.querySelectorAll('#universities-list .list-item');
+            items.forEach(item => {
+                const name = item.querySelector('h3').textContent;
+                if (name.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // عرض الكليات
+        function renderColleges(university) {
+            document.getElementById('selected-university').textContent = university.name;
+            const container = document.getElementById('colleges-list');
+            container.innerHTML = '';
+            
+            university.colleges.forEach(college => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <h3>${college.name}</h3>
+                    <p>${college.specializations.length} تخصص</p>
+                `;
+                item.addEventListener('click', function() {
+                    appState.selectedCollege = college;
+                    navigateToPage('specializations');
+                });
+                container.appendChild(item);
+            });
+        }
+
+        // تصفية الكليات
+        function filterColleges(query) {
+            const items = document.querySelectorAll('#colleges-list .list-item');
+            items.forEach(item => {
+                const name = item.querySelector('h3').textContent;
+                if (name.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // عرض التخصصات
+        function renderSpecializations(college) {
+            document.getElementById('selected-college').textContent = college.name;
+            const container = document.getElementById('specializations-list');
+            container.innerHTML = '';
+            
+            college.specializations.forEach(specialization => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <h3>${specialization.name}</h3>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // تصفية التخصصات
+        function filterSpecializations(query) {
+            const items = document.querySelectorAll('#specializations-list .list-item');
+            items.forEach(item => {
+                const name = item.querySelector('h3').textContent;
+                if (name.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // عرض المجموعات الدراسية
+        function renderStudyGroups() {
+            const container = document.getElementById('study-groups-list');
+            const featuredContainer = document.getElementById('featured-groups');
+            
+            container.innerHTML = '';
+            featuredContainer.innerHTML = '';
+            
+            sampleData.studyGroups.forEach(group => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <h3>${group.name}</h3>
+                    <p><strong>التخصص:</strong> ${group.specialization}</p>
+                    <p><strong>المستوى:</strong> ${group.level}</p>
+                    <p><strong>الأعضاء:</strong> ${group.members}/${group.maxMembers}</p>
+                    <p><strong>المواعيد:</strong> ${group.schedule}</p>
+                    <p>${group.description}</p>
+                    <div class="card-footer">
+                        <button class="btn btn-primary join-group" data-id="${group.id}">انضم للمجموعة</button>
+                    </div>
+                `;
+                container.appendChild(item);
+                
+                // إضافة أول مجموعتين إلى الصفحة الرئيسية
+                if (group.id <= 2) {
+                    const featuredItem = item.cloneNode(true);
+                    featuredContainer.appendChild(featuredItem);
+                }
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار الانضمام
+            document.querySelectorAll('.join-group').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const groupId = parseInt(this.getAttribute('data-id'));
+                    joinStudyGroup(groupId);
+                });
+            });
+        }
+
+        // تصفية المجموعات الدراسية
+        function filterStudyGroups(query) {
+            const items = document.querySelectorAll('#study-groups-list .list-item');
+            items.forEach(item => {
+                const name = item.querySelector('h3').textContent;
+                if (name.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // فتح نموذج إنشاء مجموعة
+        function openCreateGroupModal() {
+            // ملء قائمة التخصصات
+            const specializationSelect = document.getElementById('group-specialization');
+            specializationSelect.innerHTML = '';
+            
+            sampleData.universities.forEach(university => {
+                university.colleges.forEach(college => {
+                    college.specializations.forEach(specialization => {
+                        const option = document.createElement('option');
+                        option.value = specialization.id;
+                        option.textContent = specialization.name;
+                        specializationSelect.appendChild(option);
+                    });
+                });
+            });
+            
+            document.getElementById('createGroupModal').classList.add('active');
+        }
+
+        // إنشاء مجموعة دراسية جديدة
+        function createStudyGroup() {
+            const form = document.getElementById('create-group-form');
+            const formData = new FormData(form);
+            
+            const newGroup = {
+                id: sampleData.studyGroups.length + 1,
+                name: document.getElementById('group-name').value,
+                specialization: document.getElementById('group-specialization').options[document.getElementById('group-specialization').selectedIndex].text,
+                level: document.getElementById('group-level').value,
+                members: 1,
+                maxMembers: parseInt(document.getElementById('group-max-members').value),
+                schedule: document.getElementById('group-schedule').value,
+                description: document.getElementById('group-description').value
+            };
+            
+            sampleData.studyGroups.push(newGroup);
+            appState.userGroups.push(newGroup.id);
+            saveUserData();
+            
+            document.getElementById('createGroupModal').classList.remove('active');
+            form.reset();
+            
+            showToast('تم إنشاء المجموعة بنجاح!', 'success');
+            renderStudyGroups();
+            
+            if (appState.currentPage === 'dashboard') {
+                renderUserGroups();
+            }
+        }
+
+        // الانضمام لمجموعة دراسية
+        function joinStudyGroup(groupId) {
+            const group = sampleData.studyGroups.find(g => g.id === groupId);
+            
+            if (group && group.members < group.maxMembers) {
+                group.members++;
+                appState.userGroups.push(groupId);
+                saveUserData();
+                
+                showToast('تم الانضمام للمجموعة بنجاح!', 'success');
+                renderStudyGroups();
+                
+                if (appState.currentPage === 'dashboard') {
+                    renderUserGroups();
+                }
+            } else {
+                showToast('المجموعة ممتلئة أو غير موجودة', 'error');
+            }
+        }
+
+        // فتح تأكيد الحجز
+        function openBookingConfirmation() {
+            const form = document.getElementById('booking-form');
+            const formData = new FormData(form);
+            
+            const bookingDetails = document.getElementById('booking-details');
+            bookingDetails.innerHTML = `
+                <p><strong>العنوان:</strong> ${document.getElementById('session-title').value}</p>
+                <p><strong>التاريخ:</strong> ${document.getElementById('session-date').value}</p>
+                <p><strong>الوقت:</strong> ${document.getElementById('session-time').value}</p>
+                <p><strong>المدة:</strong> ${document.getElementById('session-duration').value} ساعة</p>
+                <p><strong>المقاعد:</strong> ${document.getElementById('session-seats').value}</p>
+                <p><strong>الوصف:</strong> ${document.getElementById('session-description').value}</p>
+            `;
+            
+            document.getElementById('bookingConfirmModal').classList.add('active');
+        }
+
+        // تأكيد الحجز
+        function confirmBooking() {
+            const form = document.getElementById('booking-form');
+            const formData = new FormData(form);
+            
+            const newBooking = {
+                id: Date.now(),
+                title: document.getElementById('session-title').value,
+                date: document.getElementById('session-date').value,
+                time: document.getElementById('session-time').value,
+                duration: document.getElementById('session-duration').value,
+                seats: document.getElementById('session-seats').value,
+                description: document.getElementById('session-description').value,
+                status: 'مؤكد'
+            };
+            
+            appState.userBookings.push(newBooking);
+            saveUserData();
+            
+            document.getElementById('bookingConfirmModal').classList.remove('active');
+            form.reset();
+            
+            showToast('تم حجز الجلسة بنجاح!', 'success');
+            
+            if (appState.currentPage === 'dashboard') {
+                renderUserBookings();
+            }
+        }
+
+        // عرض حجوزات المستخدم
+        function renderUserBookings() {
+            const container = document.getElementById('user-bookings-list');
+            container.innerHTML = '';
+            
+            if (appState.userBookings.length === 0) {
+                container.innerHTML = '<p>لا توجد حجوزات حالية</p>';
+                return;
+            }
+            
+            appState.userBookings.forEach(booking => {
+                const item = document.createElement('div');
+                item.className = 'booking-item';
+                item.innerHTML = `
+                    <div class="booking-header">
+                        <h4>${booking.title}</h4>
+                        <span class="booking-status ${booking.status === 'ملغية' ? 'cancelled' : ''}">${booking.status}</span>
+                    </div>
+                    <p><strong>التاريخ:</strong> ${booking.date}</p>
+                    <p><strong>الوقت:</strong> ${booking.time}</p>
+                    <p><strong>المدة:</strong> ${booking.duration} ساعة</p>
+                    <p><strong>المقاعد:</strong> ${booking.seats}</p>
+                    <p>${booking.description}</p>
+                    <div class="booking-actions">
+                        ${booking.status !== 'ملغية' ? `<button class="btn btn-danger cancel-booking" data-id="${booking.id}">إلغاء الحجز</button>` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار الإلغاء
+            document.querySelectorAll('.cancel-booking').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const bookingId = parseInt(this.getAttribute('data-id'));
+                    cancelBooking(bookingId);
+                });
+            });
+        }
+
+        // إلغاء الحجز
+        function cancelBooking(bookingId) {
+            const booking = appState.userBookings.find(b => b.id === bookingId);
+            if (booking) {
+                booking.status = 'ملغية';
+                saveUserData();
+                renderUserBookings();
+                showToast('تم إلغاء الحجز', 'warning');
+            }
+        }
+
+        // عرض مجموعات المستخدم
+        function renderUserGroups() {
+            const container = document.getElementById('user-groups-list');
+            container.innerHTML = '';
+            
+            if (appState.userGroups.length === 0) {
+                container.innerHTML = '<p>لا توجد مجموعات حالية</p>';
+                return;
+            }
+            
+            appState.userGroups.forEach(groupId => {
+                const group = sampleData.studyGroups.find(g => g.id === groupId);
+                if (group) {
+                    const item = document.createElement('div');
+                    item.className = 'group-item';
+                    item.innerHTML = `
+                        <div class="group-header">
+                            <h4>${group.name}</h4>
+                        </div>
+                        <p><strong>التخصص:</strong> ${group.specialization}</p>
+                        <p><strong>المستوى:</strong> ${group.level}</p>
+                        <p><strong>الأعضاء:</strong> ${group.members}/${group.maxMembers}</p>
+                        <p><strong>المواعيد:</strong> ${group.schedule}</p>
+                        <p>${group.description}</p>
+                        <div class="group-actions">
+                            <button class="btn btn-danger leave-group" data-id="${group.id}">ترك المجموعة</button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                }
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار ترك المجموعة
+            document.querySelectorAll('.leave-group').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const groupId = parseInt(this.getAttribute('data-id'));
+                    leaveStudyGroup(groupId);
+                });
+            });
+        }
+
+        // ترك مجموعة دراسية
+        function leaveStudyGroup(groupId) {
+            const group = sampleData.studyGroups.find(g => g.id === groupId);
+            if (group) {
+                group.members--;
+                
+                const userGroupIndex = appState.userGroups.indexOf(groupId);
+                if (userGroupIndex !== -1) {
+                    appState.userGroups.splice(userGroupIndex, 1);
+                }
+                
+                saveUserData();
+                renderUserGroups();
+                renderStudyGroups();
+                
+                showToast('تم ترك المجموعة', 'warning');
+            }
+        }
+
+        // تبديل علامات التبويب
+        function switchTab(tabId) {
+            // إزالة النشاط من جميع أزرار التبويب
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // إخفاء جميع محتويات التبويب
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            
+            // إضافة النشاط للتبويب المحدد
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // تحديث الملف الشخصي
+        function updateProfile() {
+            // في تطبيق حقيقي، هنا سيتم إرسال البيانات للخادم
+            showToast('تم تحديث الملف الشخصي بنجاح!', 'success');
+        }
+
+        // إرسال نموذج الاتصال
+        function submitContactForm() {
+            // في تطبيق حقيقي، هنا سيتم إرسال البيانات للخادم
+            document.getElementById('contact-form').reset();
+            showToast('تم إرسال رسالتك بنجاح!', 'success');
+        }
+
+        // عرض الإشعارات
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '';
+            switch(type) {
+                case 'success':
+                    icon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+                    break;
+                case 'error':
+                    icon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+                    break;
+                case 'warning':
+                    icon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+                    break;
+            }
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-message">${message}</div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // إزالة الإشعار تلقائياً بعد 5 ثوان
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        // تحميل بيانات المستخدم من localStorage
+        function loadUserData() {
+            const savedUserData = localStorage.getItem('studyHubUserData');
+            if (savedUserData) {
+                const userData = JSON.parse(savedUserData);
+                appState.userBookings = userData.bookings || [];
+                appState.userGroups = userData.groups || [];
+            }
+        }
+
+        // حفظ بيانات المستخدم في localStorage
+        function saveUserData() {
+            const userData = {
+                bookings: appState.userBookings,
+                groups: appState.userGroups
+            };
+            localStorage.setItem('studyHubUserData', JSON.stringify(userData));
+        }
+    </script>
+</body>
+</html>
