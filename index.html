@@ -617,6 +617,7 @@
                     <div class="card-body">
                         <div id="featured-groups">
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                         </div>
                     </div>
                 </div>
@@ -636,6 +637,7 @@
                     <div class="card-body">
                         <div id="universities-list" class="grid-list">
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                         </div>
                     </div>
                 </div>
@@ -655,6 +657,7 @@
                     <div class="card-body">
                         <div id="colleges-list" class="grid-list">
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                         </div>
                     </div>
                 </div>
@@ -675,6 +678,23 @@
                         <div id="specializations-list" class="grid-list">
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
                         </div>
+                        <div id="specialization-details" style="margin-top: 30px; display: none;">
+                            <h3 id="selected-specialization-title" style="margin-bottom: 20px; color: var(--primary-color);"></h3>
+                            <div class="form-group">
+                                <label class="form-label" for="study-year">اختر السنة الدراسية</label>
+                                <select class="form-control" id="study-year">
+                                    <option value="">اختر السنة</option>
+                                    <option value="1">السنة الأولى</option>
+                                    <option value="2">السنة الثانية</option>
+                                    <option value="3">السنة الثالثة</option>
+                                    <option value="4">السنة الرابعة</option>
+                                    <option value="5">السنة الخامسة</option>
+                                </select>
+                            </div>
+                            <div id="specialization-options" class="grid-list" style="margin-top: 20px; display: none;">
+                                <!-- سيتم ملؤها بالخيارات الجديدة -->
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -694,6 +714,7 @@
                     <div class="card-body">
                         <div id="study-groups-list" class="grid-list">
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                         </div>
                     </div>
                 </div>
@@ -780,6 +801,7 @@
                                     <h3>جلساتي المحجوزة</h3>
                                     <div id="user-bookings-list">
                                         <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                                     </div>
                                 </div>
                                 
@@ -787,6 +809,7 @@
                                     <h3>مجموعاتي الدراسية</h3>
                                     <div id="user-groups-list">
                                         <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                                     </div>
                                 </div>
                                 
@@ -946,6 +969,7 @@
                         <label class="form-label" for="group-specialization">التخصص</label>
                         <select class="form-control" id="group-specialization" required>
                             <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                         </select>
                     </div>
                     
@@ -990,6 +1014,7 @@
                 <p>هل أنت متأكد من حجز هذه الجلسة؟</p>
                 <div id="booking-details">
                     <!-- سيتم ملؤها بالبيانات من JavaScript -->
+                            
                 </div>
                 <div class="modal-actions">
                     <button class="btn" id="cancelBooking">إلغاء</button>
@@ -1188,6 +1213,19 @@
             renderStudyGroups();
             setupEventListeners();
             applyTheme(appState.theme);
+            
+            // إضافة مستمع حدث لتغيير السنة الدراسية
+            document.getElementById('study-year').addEventListener('change', function() {
+                const year = this.value;
+                const specializationTitle = document.getElementById('selected-specialization-title').textContent;
+                const specializationName = specializationTitle.replace('خيارات تخصص: ', '');
+                
+                if (year) {
+                    renderSpecializationOptions(specializationName, year);
+                } else {
+                    document.getElementById('specialization-options').style.display = 'none';
+                }
+            });
         });
 
         // تهيئة التطبيق
@@ -1709,14 +1747,69 @@
             const container = document.getElementById('specializations-list');
             container.innerHTML = '';
             
+            // إخفاء تفاصيل التخصص في البداية
+            document.getElementById('specialization-details').style.display = 'none';
+            
             college.specializations.forEach(specialization => {
                 const item = document.createElement('div');
-                item.className = 'list-item';
+                item.className = 'list-item specialization-item';
                 item.innerHTML = `
                     <h3>${specialization.name}</h3>
                 `;
+                item.addEventListener('click', function() {
+                    // إظهار تفاصيل التخصص
+                    document.getElementById('specialization-details').style.display = 'block';
+                    document.getElementById('selected-specialization-title').textContent = `خيارات تخصص: ${specialization.name}`;
+                    // إعادة تعيين السنة والخيارات
+                    document.getElementById('study-year').value = '';
+                    document.getElementById('specialization-options').style.display = 'none';
+                    document.getElementById('specialization-options').innerHTML = '';
+                    
+                    // إزالة التحديد من جميع العناصر
+                    document.querySelectorAll('.specialization-item').forEach(i => i.classList.remove('active'));
+                    // تحديد العنصر الحالي
+                    item.classList.add('active');
+                });
                 container.appendChild(item);
             });
+        }
+
+        // عرض خيارات التخصص بعد اختيار السنة
+        function renderSpecializationOptions(specializationName, year) {
+            const optionsContainer = document.getElementById('specialization-options');
+            optionsContainer.innerHTML = '';
+            
+            const options = [
+                { name: "ملخصات", icon: "book-open", page: "summaries" },
+                { name: "ألعاب تنافسية", icon: "gamepad", page: "competitive-games" },
+                { name: "مجموعات دراسية", icon: "users", page: "study-groups" },
+                { name: "جلسات دراسية", icon: "calendar", page: "sessions" },
+                { name: "ذكاء اصطناعي", icon: "cpu", page: "ai-tools" },
+                { name: "تدريبات", icon: "zap", page: "trainings" }
+            ];
+            
+            options.forEach(option => {
+                const item = document.createElement('div');
+                item.className = 'list-item option-card';
+                item.innerHTML = `
+                    <div class="feature-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <!-- أيقونة افتراضية، يمكن استبدالها بأيقونات مناسبة -->
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                        </svg>
+                    </div>
+                    <h3>${option.name}</h3>
+                    <p>المحتوى الخاص بالسنة ${year} من تخصص ${specializationName}</p>
+                `;
+                item.addEventListener('click', function() {
+                    // هنا يمكن إضافة منطق التنقل للصفحة المناسبة
+                    showToast(`تم اختيار: ${option.name} للسنة ${year}`);
+                    // navigateToPage(option.page); // إذا كانت الصفحات موجودة
+                });
+                optionsContainer.appendChild(item);
+            });
+            
+            optionsContainer.style.display = 'grid';
         }
 
         // تصفية التخصصات
